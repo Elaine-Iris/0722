@@ -25,6 +25,9 @@
     const disclaimer = document.getElementById('disclaimer-modal');
     const closeDisclaimerButton = document.getElementById('accept-disclaimer');
     const disclaimerSeenKey = 'transmission_disclaimer_seen_v1';
+    const visitKey = 'transmissionVisited';
+    const hasVisited = safeGetItem(visitKey) || safeGetItem(disclaimerSeenKey);
+    safeSetItem(visitKey, '1');
     let disclaimerShownThisPage = false;
 
     function showFirstVisitDisclaimer() {
@@ -414,6 +417,7 @@
             try {
                 if (localStorage.getItem('dailyGreetingShown') === new Date().toDateString()) return;
                 if (typeof checkPartnerDailyMood === 'function') checkPartnerDailyMood();
+                if (!hasVisited) return;
                 if (typeof _buildDailyGreeting === 'function') _buildDailyGreeting();
                 const modal = document.getElementById('daily-greeting-modal');
                 if (modal) {
