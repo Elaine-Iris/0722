@@ -50,15 +50,9 @@
     }
 
     function hideWelcomeScreen() {
-        if (!DOM.welcomeScreen) {
-            window.TransmissionGuide?.show();
-            return;
-        }
+        if (!DOM.welcomeScreen) return;
         DOM.welcomeScreen.classList.add('hidden');
-        setTimeout(() => {
-            DOM.welcomeScreen.style.display = 'none';
-            window.TransmissionGuide?.show();
-        }, 800);
+        setTimeout(() => { DOM.welcomeScreen.style.display = 'none'; }, 800);
     }
 
     async function safeAwait(promise, fallback = null) {
@@ -440,10 +434,16 @@
     });
 
     // ===== 启动 =====
+    async function startApp() {
+        await window.TransmissionGuide?.show();
+        DOM.welcomeScreen?.removeAttribute('data-awaiting-guide');
+        await initializeApp();
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initializeApp);
+        document.addEventListener('DOMContentLoaded', startApp);
     } else {
-        initializeApp();
+        startApp();
     }
 
 const cancelBtn = document.getElementById('cancel-session');

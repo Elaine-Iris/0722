@@ -1,81 +1,159 @@
-(() => {
-    'use strict';
+// 开屏交互参考 milk 原版。
+(function() {
+    var PLEDGE_KEY = 'transmission_start_guide_completed_v1';
+    var TOTAL = 6;
+    var PLEDGE_TEXT = '我绝不盈利、造谣、污蔑或嘲讽，并对自己的使用行为负完全责任';
+    var cur = 0;
 
-    const seenKey = 'transmission_start_guide_completed_v1';
-    const pages = [
-        {title: '从字卡开始', body: '字卡是你预先写好的语句。聊天时，传讯会从可用的字卡中抽取内容。你可以在「设置 → 自定义回复」管理字卡，也可以先用现有素材试聊几句。'},
-        {title: '认识首页和消息页', body: '首页放着日程、音乐和其他小应用。「消息」里可以进入单聊、创建梦角或创建群聊。想编辑、收藏或回复一条消息，可以长按气泡查看可用的操作。'},
-        {title: '哪些互动会自动发生', body: '梦角主动发消息、邀请游戏或一起听等功能，有各自的触发条件。你可以在「聊天设置」调整节奏和开关，也可以按自己的习惯选用这些功能。'},
-        {title: '模拟通话和本地数据', body: '网站内的视频通话是模拟互动。聊天和设置主要保存在当前浏览器中，换设备前可以从「数据管理」导出备份。清空全部数据后，这份说明也会重新出现。'},
-        {title: '使用约定与致谢', body: '请尊重原创和其他使用者，遵守本站的非商用约定。原作、二创和参考来源列在「数据管理 → 声明与致谢」，进入后仍可查看。'},
-        {title: '确认后进入传讯', body: '请在下方完整输入这句话。'}
-    ];
-    const pledge = '我绝不盈利、造谣、污蔑或嘲讽，并对自己的使用行为负完全责任';
-    let shown = false;
+    function initSplash() {
+        var splash = document.getElementById('splash-declaration');
+        if (!splash) return;
 
-    function show() {
-        if (shown || safeGetItem(seenKey) === '1') return;
-        const guide = document.getElementById('transmission-guide');
-        if (!guide) return;
-        const find = selector => guide.querySelector(selector);
-        const title = find('#tg-title');
-        const body = find('#tg-body');
-        const progress = find('progress');
-        const number = find('#tg-number');
-        const steps = find('#tg-steps');
-        const prev = find('#tg-prev');
-        const next = find('#tg-next');
-        const enter = find('#tg-enter');
-        const form = find('form');
-        const input = find('#tg-input');
-        let page = 0;
-        const buttons = pages.map(({title}, index) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = String(index + 1).padStart(2, '0');
-            button.setAttribute('aria-label', '第 ' + (index + 1) + ' 页，' + title);
-            button.onclick = () => render(index);
-            return button;
-        });
-        steps.replaceChildren(...buttons);
+        var dialog = document.getElementById('transmission-guide');
+        if (dialog.open || safeGetItem(PLEDGE_KEY) === '1' || safeGetItem('splashPledgeSigned_v3') === 'true') return;
+        dialog.addEventListener('cancel', function(event) { event.preventDefault(); });
+        dialog.showModal();
 
-        function render(index, moveFocus = true) {
-            page = index;
-            const last = page === pages.length - 1;
-            title.textContent = pages[page].title;
-            body.textContent = pages[page].body;
-            number.textContent = (page + 1) + ' / ' + pages.length;
-            progress.max = pages.length;
-            progress.value = page + 1;
-            prev.disabled = page === 0;
-            next.hidden = last;
-            enter.hidden = form.hidden = !last;
-            buttons.forEach((button, i) => {
-                if (i === page) button.setAttribute('aria-current', 'step');
-                else button.removeAttribute('aria-current');
-            });
-            if (moveFocus) title.focus();
+        var starsEl = document.getElementById('splash-stars');
+        if (starsEl) {
+            var html = '';
+            for (var i = 0; i < 70; i++) {
+                var x = (Math.random() * 100).toFixed(1);
+                var y = (Math.random() * 100).toFixed(1);
+                var sz = Math.random() > 0.75 ? '3px' : '2px';
+                var del = (Math.random() * 4).toFixed(2);
+                var dur = (2 + Math.random() * 3).toFixed(1);
+                html += '<span style="left:'+x+'%;top:'+y+'%;width:'+sz+';height:'+sz+';animation-delay:'+del+'s;animation-duration:'+dur+'s;"></span>';
+            }
+            starsEl.innerHTML = html;
         }
 
-        shown = true;
-        find('#tg-pledge').textContent = pledge;
-        input.value = '';
-        enter.disabled = true;
-        input.oninput = () => { enter.disabled = input.value !== pledge; };
-        guide.addEventListener('cancel', event => event.preventDefault());
-        prev.onclick = () => render(page - 1);
-        next.onclick = () => render(page + 1);
-        form.onsubmit = event => {
-            event.preventDefault();
-            if (page !== pages.length - 1 || input.value !== pledge) return;
-            safeSetItem(seenKey, '1');
-            guide.close();
-        };
+        var dotsEl = document.getElementById('splash-dots');
+        if (dotsEl) {
+            var dhtml = '';
+            for (var d = 0; d < TOTAL; d++) {
+                dhtml += '<div class="splash-dot'+(d===0?' active done':'')+'" data-dot="'+d+'"></div>';
+            }
+            dotsEl.innerHTML = dhtml;
+        }
 
-        render(0, false);
-        guide.showModal();
-        title.focus();
+        var prevBtn   = document.getElementById('splash-prev-btn');
+        var nextBtn   = document.getElementById('splash-next-btn');
+        var enterBtn  = document.getElementById('splash-enter-btn');
+        var pledgeInp = document.getElementById('splash-pledge-input');
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (cur > 0) goTo(cur - 1);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (cur < TOTAL - 1) goTo(cur + 1);
+            });
+        }
+        if (enterBtn) {
+            enterBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (enterBtn.classList.contains('ready')) enterSite();
+            });
+        }
+        if (pledgeInp) {
+            pledgeInp.addEventListener('input', function() {
+                var val = pledgeInp.value;
+                var hint = document.getElementById('splash-pledge-hint');
+                if (val === PLEDGE_TEXT) {
+                    pledgeInp.classList.add('correct');
+                    if (hint) { hint.textContent = '✓ 承诺已确认，可以进入了'; hint.className = 'splash-pledge-hint ok'; }
+                    if (enterBtn) enterBtn.classList.add('ready');
+                } else {
+                    pledgeInp.classList.remove('correct');
+                    if (hint) { hint.textContent = '请完整输入上方承诺后方可进入'; hint.className = 'splash-pledge-hint'; }
+                    if (enterBtn) enterBtn.classList.remove('ready');
+                }
+            });
+            pledgeInp.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && enterBtn && enterBtn.classList.contains('ready')) {
+                    enterSite();
+                }
+            });
+        }
+
+        if (dotsEl) {
+            dotsEl.addEventListener('click', function(e) {
+                var dot = e.target.closest('.splash-dot');
+                if (dot) goTo(parseInt(dot.getAttribute('data-dot')));
+            });
+        }
+
+        updateUI();
+        return new Promise(resolve => dialog.addEventListener('close', resolve, {once: true}));
     }
 
-    window.TransmissionGuide = { show };
+    function goTo(idx) {
+        if (!Number.isInteger(idx) || idx < 0 || idx >= TOTAL || idx === cur) return;
+        var slides = document.querySelectorAll('.splash-slide');
+        var dots   = document.querySelectorAll('.splash-dot');
+        var prevIdx = cur;
+
+        if (slides[prevIdx]) {
+            slides[prevIdx].classList.remove('active');
+            slides[prevIdx].classList.add('exit-left');
+            var exitEl = slides[prevIdx];
+            setTimeout(function() { exitEl.classList.remove('exit-left'); }, 420);
+        }
+
+        cur = idx;
+
+        if (slides[cur]) {
+            slides[cur].classList.remove('exit-left');
+            slides[cur].classList.add('active');
+        }
+
+        dots.forEach(function(dot, i) {
+            dot.classList.toggle('active', i === cur);
+            dot.classList.toggle('done', i < cur);
+        });
+
+        updateUI();
+
+        if (cur === TOTAL - 1) {
+            setTimeout(function() {
+                var inp = document.getElementById('splash-pledge-input');
+                if (inp && cur === TOTAL - 1) inp.focus({preventScroll: true});
+            }, 450);
+        }
+    }
+
+    function updateUI() {
+        var prevBtn  = document.getElementById('splash-prev-btn');
+        var nextBtn  = document.getElementById('splash-next-btn');
+        var enterBtn = document.getElementById('splash-enter-btn');
+        var pageNum  = document.getElementById('splash-page-num');
+
+        if (pageNum) pageNum.textContent = (cur + 1) + ' / ' + TOTAL;
+        if (prevBtn) { prevBtn.disabled = (cur === 0); }
+        if (cur === TOTAL - 1) {
+            if (nextBtn)  nextBtn.style.display  = 'none';
+            if (enterBtn) enterBtn.style.display = '';
+        } else {
+            if (nextBtn)  nextBtn.style.display  = '';
+            if (enterBtn) enterBtn.style.display = 'none';
+        }
+    }
+
+    function enterSite() {
+        if (cur !== TOTAL - 1 || document.getElementById('splash-pledge-input').value !== PLEDGE_TEXT) return;
+        var splash = document.getElementById('splash-declaration');
+        if (splash.classList.contains('splash-fade-out')) return;
+        safeSetItem(PLEDGE_KEY, '1');
+        if (splash) {
+            splash.classList.add('splash-fade-out');
+            setTimeout(function() { document.getElementById('transmission-guide').close(); }, 950);
+        }
+    }
+
+    window.TransmissionGuide = { show: initSplash };
 })();
