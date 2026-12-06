@@ -388,6 +388,14 @@
     // ══════════════════════════════════════════════════════════════
     // 转文字编辑弹窗（语音库用）
     // ══════════════════════════════════════════════════════════════
+    function voiceNameFromTranscript(text) {
+        const title = text.replace(/\s+/gu, ' ');
+        const characters = typeof Intl.Segmenter === 'function'
+            ? Array.from(new Intl.Segmenter().segment(title), entry => entry.segment)
+            : Array.from(title);
+        return characters.length > 14 ? characters.slice(0, 13).join('') + '...' : title;
+    }
+
     function _showVoiceTextEditor(voiceId) {
         const lib = ensureVoiceLibrary();
         if (!lib) return;
@@ -422,6 +430,7 @@
         overlay.querySelector('#_vte_cancel').onclick = close;
         overlay.querySelector('#_vte_save').onclick = () => {
             meta.text = input.value.trim();
+            if (meta.text) meta.name = voiceNameFromTranscript(meta.text);
             if (typeof throttledSaveData === 'function') throttledSaveData();
             close();
             if (typeof renderReplyLibrary === 'function') renderReplyLibrary();
