@@ -1,0 +1,90 @@
+#transmission-guide {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    border: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    box-sizing: border-box;
+    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    color: #eef6f5;
+    background-color: #0e181d;
+    background-image: radial-gradient(ellipse at 12% 14%, #28474c 0%, transparent 58%), radial-gradient(ellipse at 94% 82%, #232c46 0%, transparent 52%);
+    font-family: var(--font-family, sans-serif);
+}
+
+#transmission-guide[open] { display: flex; overflow: auto; }
+#transmission-guide::backdrop { background: #0e181d; }
+#transmission-guide [hidden] { display: none !important; }
+
+.tg-shell {
+    display: grid;
+    grid-template-columns: minmax(150px, .65fr) minmax(0, 1.65fr);
+    gap: clamp(22px, 5vw, 64px);
+    width: min(100%, 830px);
+    margin: auto;
+    align-items: start;
+}
+
+.tg-sidebar { padding-top: 12px; }
+.tg-brand { margin: 0 0 6px; color: #a9d4cf; font-size: 15px; }
+.tg-sidebar h1 { margin: 0 0 24px; font-size: clamp(21px, 3vw, 32px); font-weight: 600; }
+.tg-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+.tg-card {
+    min-width: 0;
+    padding: clamp(18px, 4vw, 34px);
+    border: 1px solid #526d73;
+    border-radius: 20px;
+    background: #142329;
+    box-shadow: 0 20px 58px #080e1490;
+}
+
+.tg-progress { display: flex; gap: 14px; align-items: center; color: #bed0d2; font-size: 13px; }
+.tg-progress progress { width: auto; min-width: 0; flex: 1; height: 5px; accent-color: #a9d4cf; }
+.tg-card h2 { margin: 24px 0 10px; font-size: clamp(22px, 4vw, 32px); line-height: 1.3; }
+.tg-card h2:focus { outline: none; }
+.tg-card p { margin: 0; color: #d0dce0; font-size: 16px; line-height: 1.85; }
+.tg-card form { margin-top: 16px; }
+.tg-card label { display: block; margin-bottom: 10px; color: #a9d4cf; line-height: 1.7; }
+.tg-card input {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 1px solid #72878b;
+    border-radius: 8px;
+    color: inherit;
+    background: #0e181d;
+    font: inherit;
+    font-size: 16px;
+}
+
+.tg-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 25px; }
+#transmission-guide button {
+    min-height: 42px;
+    border: 1px solid #647d82;
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: #eef6f5;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+#transmission-guide button[aria-current], #transmission-guide .tg-primary {
+    background: #a9d4cf;
+    border-color: #a9d4cf;
+    color: #12282b;
+}
+#transmission-guide button:disabled { opacity: .45; cursor: default; }
+#transmission-guide :is(input, button):focus-visible { outline: 2px solid #c4e8e3; outline-offset: 3px; }
+
+@media (max-width: 620px) {
+    .tg-shell { display: block; max-width: 460px; }
+    .tg-sidebar { padding-top: 0; margin-bottom: 15px; }
+    .tg-sidebar h1 { margin-bottom: 12px; }
+    .tg-steps { grid-template-columns: repeat(6, 1fr); }
+    #transmission-guide .tg-steps button { padding-inline: 4px; }
+}

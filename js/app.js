@@ -28,19 +28,8 @@
     const visitKey = 'transmissionVisited';
     const hasVisited = safeGetItem(visitKey) || safeGetItem(disclaimerSeenKey);
     safeSetItem(visitKey, '1');
-    let disclaimerShownThisPage = false;
-
-    function showFirstVisitDisclaimer() {
-        if (!disclaimer || disclaimerShownThisPage || disclaimer.style.display === 'flex') return;
-        try {
-            if (localStorage.getItem(disclaimerSeenKey) === '1') return;
-        } catch (error) { /* 本页仍可查看声明。 */ }
-        disclaimerShownThisPage = true;
-        showModal(disclaimer, closeDisclaimerButton);
-    }
 
     function closeDisclaimer() {
-        disclaimerShownThisPage = true;
         try {
             localStorage.setItem(disclaimerSeenKey, '1');
         } catch (error) { /* 存储不可用时仍允许关闭。 */ }
@@ -62,13 +51,13 @@
 
     function hideWelcomeScreen() {
         if (!DOM.welcomeScreen) {
-            showFirstVisitDisclaimer();
+            window.TransmissionGuide?.show();
             return;
         }
         DOM.welcomeScreen.classList.add('hidden');
         setTimeout(() => {
             DOM.welcomeScreen.style.display = 'none';
-            showFirstVisitDisclaimer();
+            window.TransmissionGuide?.show();
         }, 800);
     }
 

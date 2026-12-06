@@ -45,9 +45,38 @@
     <link rel="stylesheet" href="css/home-image-crop.css?v=1">
     <link rel="stylesheet" href="css/link-test.css?v=2">
 
+    <link rel="stylesheet" href="css/transmission-guide.css?v=1">
+
     <style id="css-live-preview-style"></style>
 </head>
 <body>
+
+    <dialog id="transmission-guide" aria-labelledby="tg-heading">
+        <div class="tg-shell">
+            <header class="tg-sidebar">
+                <p class="tg-brand">传讯</p>
+                <h1 id="tg-heading">使用前说明</h1>
+                <nav id="tg-steps" class="tg-steps" aria-label="说明页"></nav>
+            </header>
+            <section class="tg-card" aria-labelledby="tg-title">
+                <div class="tg-progress">
+                    <progress aria-label="阅读进度"></progress>
+                    <span id="tg-number"></span>
+                </div>
+                <h2 id="tg-title" tabindex="-1"></h2>
+                <p id="tg-body"></p>
+                <form id="tg-form" hidden>
+                    <label for="tg-input" id="tg-pledge"></label>
+                    <input id="tg-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+                </form>
+                <div class="tg-actions">
+                    <button type="button" id="tg-prev">上一页</button>
+                    <button type="button" id="tg-next" class="tg-primary">下一页</button>
+                    <button type="submit" form="tg-form" id="tg-enter" class="tg-primary" hidden disabled>进入传讯</button>
+                </div>
+            </section>
+        </div>
+    </dialog>
 
     <div class="welcome-animation" id="welcome-animation">
         <div class="welcome-bg-gradient"></div>
@@ -2865,7 +2894,8 @@
     <script src="js/features/home-image-crop.js?v=4"></script>
     <script src="js/features/music-player.js?v=10"></script>
     <script src="js/home-shell.js?v=25"></script>
-    <script src="js/app.js?v=10"></script>
+    <script src="js/features/transmission-guide.js?v=1"></script>
+    <script src="js/app.js?v=11"></script>
 
         <!-- ⚡ PWA 持久化：防止 iOS 清空数据 -->
         <script>
