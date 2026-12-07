@@ -52,7 +52,10 @@
     function hideWelcomeScreen() {
         if (!DOM.welcomeScreen) return;
         DOM.welcomeScreen.classList.add('hidden');
-        setTimeout(() => { DOM.welcomeScreen.style.display = 'none'; }, 800);
+        setTimeout(() => {
+            DOM.welcomeScreen.style.display = 'none';
+            window.TransmissionUsageGuide?.showPrompt();
+        }, 800);
     }
 
     async function safeAwait(promise, fallback = null) {
@@ -400,7 +403,7 @@
             try {
                 if (localStorage.getItem('dailyGreetingShown') === new Date().toDateString()) return;
                 if (typeof checkPartnerDailyMood === 'function') checkPartnerDailyMood();
-                if (!hasVisited) return;
+                if (!hasVisited || window.TransmissionUsageGuide?.invitedThisVisit()) return;
                 if (typeof _buildDailyGreeting === 'function') _buildDailyGreeting();
                 const modal = document.getElementById('daily-greeting-modal');
                 if (modal) {
