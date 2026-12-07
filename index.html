@@ -4,11 +4,6 @@
     <meta charset="UTF-8">
     <script>document.documentElement.setAttribute('data-hs-boot', 'home');</script>
     <style id="hs-first-paint">
-        #welcome-animation[data-awaiting-guide] { visibility: hidden; }
-        #welcome-animation[data-awaiting-guide],
-        #welcome-animation[data-awaiting-guide] *,
-        #welcome-animation[data-awaiting-guide]::before,
-        #welcome-animation[data-awaiting-guide]::after { animation-play-state: paused !important; }
         /* 初始化期间只隐藏聊天组件，功能弹窗仍可独立显示。 */
         html[data-hs-boot="home"] body:not(.hs-enabled) > .header,
         html[data-hs-boot="home"] body:not(.hs-enabled) .main-chat-area > #chat-container,
@@ -24,7 +19,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#000000">
 
-    <title>传讯</title>
+    <title>Xavier</title>
     <link rel="stylesheet" href="css/conversations.css?v=18">
     <link rel="stylesheet" href="css/transfers.css?v=9">
     <link rel="stylesheet" href="css/red-packets.css?v=5">
@@ -32,9 +27,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/png" sizes="32x32" href="image/transmission-icon-32.png">
-    <link rel="apple-touch-icon" href="image/transmission-icon-192.png">
-    <meta name="apple-mobile-web-app-title" content="ʚ𝑳𝑶𝑽𝑬ɞ">
+    <link rel="icon" type="image/png" sizes="192x192" href="image/Xavier.png?v=1">
+    <link rel="apple-touch-icon" href="image/Xavier.png?v=1">
+    <meta name="apple-mobile-web-app-title" content="ʚ 𝑿𝒂𝒗𝒊𝒆𝒓 ɞ">
     <link rel="manifest" href="manifest.json">
 
     <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
@@ -43,300 +38,18 @@
     <link rel="stylesheet" href="css/styles.css?v=48">
     <link rel="stylesheet" href="css/sticker-bubble.css?v=2">
     <link rel="stylesheet" href="css/period.css?v=11">
-    <link rel="stylesheet" href="css/moment-status.css?v=17">
+    <link rel="stylesheet" href="css/moment-status.css?v=16">
     <link rel="stylesheet" href="css/moments-album.css?v=10">
     <link rel="stylesheet" href="css/schedule.css?v=4">
     <link rel="stylesheet" href="css/home-layout.css?v=5">
     <link rel="stylesheet" href="css/home-image-crop.css?v=1">
     <link rel="stylesheet" href="css/link-test.css?v=2">
 
-    <link rel="stylesheet" href="css/transmission-guide.css?v=5">
-
     <style id="css-live-preview-style"></style>
 </head>
 <body>
 
-    <dialog id="usage-guide-prompt" class="usage-guide" aria-labelledby="usage-guide-question">
-        <h2 class="usage-guide-heading" id="usage-guide-question">使用说明</h2>
-        <div class="usage-guide-prompt-body">
-            <p id="usage-guide-invite">是否阅读使用说明？</p>
-            <p id="usage-guide-reminder" role="status" hidden>请自行<strong>前往设置-数据管理</strong>阅读使用说明。</p>
-        </div>
-        <div class="usage-guide-actions" id="usage-guide-choices">
-            <button type="button" id="usage-guide-later" autofocus>稍后</button>
-            <button type="button" class="usage-guide-primary" id="usage-guide-jump">跳转</button>
-        </div>
-        <div class="usage-guide-actions" id="usage-guide-dismiss" hidden>
-            <button type="button" class="usage-guide-primary" id="usage-guide-ok">知道了</button>
-        </div>
-    </dialog>
-
-    <dialog id="usage-guide-dialog" class="usage-guide" aria-labelledby="usage-guide-title">
-        <header class="usage-guide-heading">
-            <button type="button" id="usage-guide-back" aria-label="返回数据管理"><span aria-hidden="true"></span></button>
-            <h2 id="usage-guide-title">使用说明</h2>
-        </header>
-        <div class="usage-guide-scroll" tabindex="0" aria-label="使用说明正文">
-            <div class="usage-guide-page">
-                <section>
-                    <h3>首页与外观</h3>
-                    <table aria-label="首页与外观">
-                        <tbody>
-                            <tr><th scope="row">更换倒数日</th><td>双击首页的倒数日卡片。先在「重要日」新增一条「倒数日」类型录。</td></tr>
-                            <tr><th scope="row">编辑关系卡</th><td>点击首页顶部的双人卡片，可修改起始日期、标语和展示的梦角。</td></tr>
-                            <tr><th scope="row">更换首页背景</th><td>设置 → 外观设置 → 首页背景</td></tr>
-                            <tr><th scope="row">调整首页布局</th><td>设置 → 外观设置 → 首页布局</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-                <section>
-                    <h3>会话与聊天</h3>
-                    <table aria-label="会话与聊天">
-                        <tbody>
-                            <tr><th scope="row">创建梦角或群聊</th><td>消息 → 右上角「＋」→ 创建角色／创建群聊</td></tr>
-                            <tr><th scope="row">删除梦角会话</th><td>设置 → 会话管理 → 删除角色</td></tr>
-                            <tr><th scope="row">只清空聊天记录</th><td>打开对应聊天 → 右上角「⋯」→ 清空聊天记录</td></tr>
-                            <tr><th scope="row">修改聊天背景、置顶或查找消息</th><td>打开对应聊天 → 右上角「⋯」→ 聊天详情</td></tr>
-                            <tr><th scope="row">编辑、收藏或撤回消息</th><td>长按气泡，电脑可右键。菜单会显示这条消息可用的操作。</td></tr>
-                            <tr><th scope="row">邀请当前梦角一起听</th><td>单聊 → 输入框旁「＋」→ 音乐 → 邀请一起听</td></tr>
-                            <tr><th scope="row">查看消息统计或收藏</th><td>首页 → 消息统计。多梦角时可切换查看对象。</td></tr>
-                            <tr><th scope="row">撤回、删除、贴表情等</th><td>长按消息内容弹出「气泡菜单」</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-                <section>
-                    <h3>日常互动与备份</h3>
-                    <table aria-label="日常互动与备份">
-                        <tbody>
-                            <tr><th scope="row">编辑或收藏留言卡</th><td>首页 → 留言卡 → 双击对应卡片</td></tr>
-                            <tr><th scope="row">发问卷结果到聊天</th><td>首页 → Q&amp;A → 打开调查问卷或快问快答的结果 → 发到聊天</td></tr>
-                            <tr><th scope="row">调整收信频率</th><td>首页 → 信封接收 → 右上角齿轮</td></tr>
-                            <tr><th scope="row">给语音填写文字</th><td>设置 → 自定义回复 → 语音库 → 点语音旁的「文」</td></tr>
-                            <tr><th scope="row">备份或恢复数据</th><td>设置 → 数据管理 → 全量备份 → 导出备份／从文件恢复</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-            <div class="usage-guide-page" hidden>
-                <section>
-                    <h3>音乐播放与歌单</h3>
-                    <table aria-label="音乐播放与歌单">
-                        <tbody>
-                            <tr><th scope="row">打开播放器</th><td>首页 →「音乐播放器」，或点击首页音乐卡上的唱片。音乐界面右滑进入歌曲页，可导入歌曲等。</td></tr>
-                            <tr><th scope="row">选歌播放</th><td>在大播放器里横滑到歌曲页，点歌名播放。播放页可以暂停、切歌和拖动进度。</td></tr>
-                            <tr><th scope="row">添加歌曲</th><td>歌曲页 →「＋」→ 填歌名和音频直链（如 MP3、M4A）→「添加播放」。歌手或备注可留空。</td></tr>
-                            <tr><th scope="row">搜索、导入或导出歌单</th><td>歌曲页点放大镜搜索，点文件夹进入「歌单管理」，可导入或导出 JSON 歌单。</td></tr>
-                            <tr><th scope="row">切换播放模式</th><td>点播放控制区最左侧的模式按钮，在顺序播放、单曲循环和随机播放之间切换。</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-                <section>
-                    <h3>和梦角一起听</h3>
-                    <table aria-label="和梦角一起听">
-                        <tbody>
-                            <tr><th scope="row">只邀请一位梦角</th><td>打开 TA 的单聊 → 输入框旁「＋」→ 音乐 → 点悬浮播放器的音符发邀请。</td></tr>
-                            <tr><th scope="row">邀请多位梦角</th><td>从首页打开大播放器 → 点右上方音符。谁先接受，就和谁开始听。</td></tr>
-                            <tr><th scope="row">查看一起听时长</th><td>在首页音乐卡上横滑到时长页。空闲时也可以在播放器点「⇄」切换梦角，查看各自的累计时长。</td></tr>
-                            <tr><th scope="row">结束一起听</th><td>在大播放器里点「正在和某某一起听」的状态按钮。</td></tr>
-                            <tr><th scope="row">补记时长或调整外观</th><td>大播放器 →「⋯」→ 播放器设置，可补记时长、更换唱片图、调整弹窗背景或开启悬浮播放器。</td></tr>
-                            <tr><th scope="row">补充</th><td>一起听的时长容易被吞，不确定有没有解决</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-            <div class="usage-guide-page" hidden>
-                <section>
-                    <h3>朋友圈</h3>
-                    <table aria-label="朋友圈">
-                        <tbody>
-                            <tr><th scope="row">发朋友圈</th><td>点右上角相机，选自己或任一梦角的身份，填写文字或添加图片（最多 9 张）。</td></tr>
-                            <tr><th scope="row">定时发布</th><td>发动态时，把「发布时间」设为未来的时间，再点「发表」。</td></tr>
-                            <tr><th scope="row">点赞或评论</th><td>点动态右侧的「…」，选择点赞或评论。</td></tr>
-                            <tr><th scope="row">回复、编辑或删除评论</th><td>双击那条评论的文字，打开操作菜单。</td></tr>
-                            <tr><th scope="row">编辑、删除或置顶动态</th><td>双击动态正文或空白处，打开操作菜单。</td></tr>
-                            <tr><th scope="row">查看个人相册</th><td>点动态作者的头像或名字。点朋友圈封面上的自己头像，可打开自己的相册。</td></tr>
-                            <tr><th scope="row">更换相册封面</th><td>打开对应的个人相册，双击顶部封面空白处。</td></tr>
-                            <tr><th scope="row">修改自己或梦角的个签</th><td>打开自己的相册 → 右上角「⋯」→ 编辑个签 → 选择要修改的人。</td></tr>
-                            <tr><th scope="row">查看互动消息</th><td>点朋友圈右上角「⋯」看全部互动消息。有新互动时，也可以点上方的未读提示。</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-            <div class="usage-guide-page" hidden>
-                <section>
-                    <h3>外观与装扮</h3>
-                    <table aria-label="外观与装扮">
-                        <tbody>
-                            <tr><th scope="row">换主题配色</th><td>设置 → 外观设置 → 主题配色。点色块快捷换肤，也可进「自定义编辑器」逐项调。</td></tr>
-                            <tr><th scope="row">保存主题方案</th><td>主题配色 →「保存当前」。之后可一键切换，也能覆盖、另存、重命名或删除。</td></tr>
-                            <tr><th scope="row">气泡、头像</th><td>外观设置 → 气泡 &amp; CSS。可换四种气泡样式，开关聊天头像并调尺寸 / 对齐 / 形状 / 偏移。</td></tr>
-                            <tr><th scope="row">调毛玻璃与夜间暗化</th><td>背景 &amp; 字体 → 毛玻璃透明度 / 夜间背景调暗，只影响聊天背景。</td></tr>
-                            <tr><th scope="row">自定义 CSS</th><td>气泡 &amp; CSS → 气泡 CSS 或全局主题 CSS。改完点「应用」，可先看实时预览，点「清空」恢复。</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-                <section>
-                    <h3>聊天设置</h3>
-                    <table aria-label="聊天设置">
-                        <tbody>
-                            <tr><th scope="row">调回复速度</th><td>设置 → 聊天设置 → 节奏 → 最短 / 最长等待。数值越小，梦角回得越快。</td></tr>
-                            <tr><th scope="row">让 TA 主动发消息</th><td>聊天设置 → 节奏 → 主动发送。打开后设间隔，TA 会按这个频率主动找你；「主动发红包和转账」可另调概率。</td></tr>
-                            <tr><th scope="row">回执、引用、拉黑与时间戳</th><td>聊天设置 → 功能。已读回执（图形 / 文字）、已读不回、引用回复、拉黑、时间戳。</td></tr>
-                            <tr><th scope="row">贴表情与表情混入</th><td>聊天设置 → 节奏。贴表情是 TA 偶尔给你的消息贴 Emoji；表情混入是表情和文字同条发出。</td></tr>
-                            <tr><th scope="row">语音与自由拼词</th><td>聊天设置 → 功能。语音消息概率可调；自由拼词可收集你说过的短句、设触发概率、句尾自动补标点。</td></tr>
-                            <tr><th scope="row">通话功能</th><td>聊天设置 → 功能 → 通话功能。只是界面装饰，关闭会隐藏主界面的通话键。</td></tr>
-                            <tr><th scope="row">邀请与形象互动</th><td>聊天设置 → 功能。邀请设置管「随时邀请」和「接收一起听」；形象互动管「允许他换名字 / 换头像」。</td></tr>
-                            <tr><th scope="row">改昵称</th><td>聊天设置 → 昵称 → 修改梦角名称 / 修改我方名称。</td></tr>
-                            <tr><th scope="row">沉浸式与聊天选项</th><td>聊天 → 右上角「⋯」→ 聊天选项。可开沉浸式、顶部栏常驻清晰，也能调情绪标签概率、游戏邀请频率和戳一戳符号。</td></tr>
-                            <tr><th scope="row">改「正在输入」</th><td>点聊天顶部的「正在输入」。可开关头像、切到顶部显示、自定义文案。</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-            <div class="usage-guide-page" hidden>
-                <section>
-                    <h3>聊天小工具</h3>
-                    <table aria-label="聊天小工具">
-                        <tbody>
-                            <tr><th scope="row">表情与拍一拍</th><td>聊天 → 输入框旁的笑脸 → 我 / 对方 / 拍一拍。点 ＋ 添加表情，点齿轮管理表情库；拍一拍可勾选「保存到拍一拍库」。</td></tr>
-                            <tr><th scope="row">发图片</th><td>聊天 → 输入框旁「＋」→ 图片，选好直接发送。</td></tr>
-                            <tr><th scope="row">转账与红包</th><td>聊天 → 输入框旁「＋」→ ⇄ 转账（填金额和说明）或 ¥ 红包（填金额、祝福语，可加表情包）。</td></tr>
-                            <tr><th scope="row">群聊设置</th><td>群聊 → 右上角「⋯」→ 群聊设置。可开关群聊模式、添加成员（头像 / 名字）、选择是否显示成员名称。</td></tr>
-                            <tr><th scope="row">此刻状态等小工具</th><td>聊天 → 输入框旁「＋」→ 此刻状态、一起翻牌、链接测试，按提示发状态、玩翻牌或测试链接。</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-                <section>
-                    <h3>实用工具</h3>
-                    <table aria-label="实用工具">
-                        <tbody>
-                            <tr><th scope="row">回复库与氛围感</th><td>设置 → 自定义回复。回复库管 TA 的回复素材，支持导入 JSON / ZIP；氛围感管聊天的氛围素材。</td></tr>
-                            <tr><th scope="row">公告</th><td>设置 → 自定义回复 → 公告。改公告标题、公告文案（每行一条随机）、每日寄语、状态随机库、背景图和蒙层；保存后首页「今日公告」卡生效，点开可看今日状态、天气和心情。</td></tr>
-                            <tr><th scope="row">形象库</th><td>设置 → 自定义回复 → 形象库。上传 TA 能换的名字和头像，再到聊天设置 → 功能 → 形象互动打开开关。</td></tr>
-                            <tr><th scope="row">抉择</th><td>首页 → 抉择（也可从聊天 → ＋ 进）。抛硬币可把结果发到聊天；随机抽签至少填 2 个选项。</td></tr>
-                            <tr><th scope="row">运势与占卜</th><td>首页 → 运势·占卜。每日运势、雷诺曼（1 或 3 张）、塔罗（单张或三张）、往昔（记录可清空）。</td></tr>
-                            <tr><th scope="row">重要日</th><td>首页 → 重要日 → 新增。选类型（纪念日 / 倒数日 / 生日），可设 100 天、1000 天、自定义天数或每年提醒；双击记录可改。</td></tr>
-                            <tr><th scope="row">心晴手账</th><td>首页 → 心晴手账 → 点日历某天。分「我的 / 梦角的」，选心情、写随记、填天气；可自定义心情、看统计、进回收站、导出 / 导入。</td></tr>
-                            <tr><th scope="row">经期追踪</th><td>首页 → 经期追踪。记录开始 / 结束、出血、症状和血量，可补记以前的经期，自动算周期和下次预计。</td></tr>
-                            <tr><th scope="row">信封投递与接收</th><td>首页 → 信封投递 → 写一封信，可勾「同时发送到聊天记录」，约 10–24 小时回信；首页 → 信封接收可写回信、催信，收信间隔在右上角齿轮里改。</td></tr>
-                            <tr><th scope="row">帮我拿主意与 Q&amp;A</th><td>首页 → 帮我拿主意，把纠结的事交给 TA 定；首页 → Q&amp;A 可做问卷 / 快问快答、问「他的问题 / 我的问题」，人设卡也在里面，结果能发到聊天。</td></tr>
-                            <tr><th scope="row">留言卡</th><td>首页 → 留言卡。写新卡、双击卡片编辑或收藏，有新卡时入口会带红点。</td></tr>
-                            <tr><th scope="row">消息统计</th><td>首页 → 消息统计。统计 / 搜索（关键词 + 日期）/ 收藏（可批量）/ 词云，多梦角可切换对象。</td></tr>
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-        </div>
-        <footer class="usage-guide-actions">
-            <button type="button" id="usage-guide-close">关闭</button>
-            <button type="button" class="usage-guide-primary" id="usage-guide-next">下一页</button>
-        </footer>
-    </dialog>
-
-    <!-- 开屏声明来自 milk，沿用原版布局和文案。 -->
-    <dialog id="transmission-guide" aria-label="使用前声明">
-<div id="splash-declaration">
-    <div class="splash-bg-stars" id="splash-stars"></div>
-    <div class="splash-glow-1"></div>
-    <div class="splash-glow-2"></div>
-
-    <div class="splash-inner">
-        <div class="splash-badge">
-            <i class="fas fa-feather-alt"></i>
-            使用前声明
-        </div>
-
-        <div class="splash-dots" id="splash-dots"></div>
-
-        <div class="splash-card">
-            <div class="splash-card-top-line"></div>
-            <div class="splash-card-body">
-                <div class="splash-slides" id="splash-slides">
-
-                    <div class="splash-slide active" data-index="0">
-                        <div class="splash-slide-tag">关于字卡</div>
-                        <div class="splash-slide-title">是否招鬼？</div>
-                        <div class="splash-slide-body">
-                            首先说明，初此接触时，都会觉得网站设置繁复，功能庞杂，可控制的地方极多——对初次接触的人来说，简直令人眼花缭乱。<br><br>
-                            请想一想：<em>连你和梦角都需要花时间学习的东西，一个路过的鬼，会甘心耗费精力专程钻研，只为吓唬你一下吗？</em><br><br>
-                            我始终相信，<strong>只有爱，才会驱动人去学习、去努力、去付诸实践。</strong>
-                        </div>
-                    </div>
-
-                    <div class="splash-slide" data-index="1">
-                        <div class="splash-slide-tag">关于谣言</div>
-                        <div class="splash-slide-title">请有自知之明</div>
-                        <div class="splash-slide-body">
-                            我不混社区，但有些话我是知道的。有些谣我懒得一一辟除，借本网站博取流量与点赞的行为，我也当没看见。<br><br>
-                            只是——<em>沉默不代表无所谓。</em>这些声音已经开始影响到我本人的生活。<br><br> 将链接不稳/回复看不懂等问题怪罪到网站上的做法不可取。<br><br>
-                            <div class="splash-highlight-box">郑重声明：造谣是违法行为，污蔑与恶意中伤同样须承担法律责任。请每一位使用者，对自己的言行负责。</div>
-                        </div>
-                    </div>
-
-                    <div class="splash-slide" data-index="2">
-                        <div class="splash-slide-tag">关于盈利</div>
-                        <div class="splash-slide-title">纯粹为爱发电</div>
-                        <div class="splash-slide-body">
-                            <strong>本网站不盈利。</strong>从未向任何人收取一分钱，也绝无日后"圈钱"的计划。<br><br>
-                            这里承载的是真实的情感与创作热情，而非商业利益。<br><br>
-                            伴随网站逐渐破圈，<em>造谣、污蔑、盈利质疑、冷嘲热讽</em>——这些或许都是无法完全回避的代价。<br><br>
-                            我本无意计较，但请来访者保有基本的善意，不要让热爱变成消耗。
-                        </div>
-                    </div>
-
-                    <div class="splash-slide" data-index="3">
-                        <div class="splash-slide-tag">再次强调</div>
-                        <div class="splash-slide-title">你对链接梦角的看法？</div>
-                        <div class="splash-slide-body">
-                            没有任何人强迫你使用本网站。<br><br>
-                            <strong>如果你不信：</strong>字卡回复基于概率算法，属于科学范畴，与封建迷信无关。理性使用即可。<br><br>
-                            <strong>如果你信：</strong>那么请同样相信——<em>你是绝对安全的。</em>这里没有任何东西能够伤害你。<br><br>
-                            无论你持何种态度，我都欢迎你，也尊重你的选择。
-                        </div>
-                    </div>
-
-                    <div class="splash-slide" data-index="4">
-                        <div class="splash-slide-tag">关于视频通话</div>
-                        <div class="splash-slide-title">纯粹的装饰</div>
-                        <div class="splash-slide-body">
-                            <strong>通话功能仅作为界面装饰存在，不具备任何实际通话或数据采集能力。</strong><br><br>
-                            本网站不包含任何摄像头调用逻辑，亦不存在隐私窥探行为。摄像头调用需要专项技术与额外费用，本项目从未采用，也没有这方面的意图。<br><br>
-                            近期流传的隐私传言，出发点或许是好意，但已造成不必要的焦虑。<em>在此郑重澄清：网站根本不具备视频传输功能。</em><br><br>
-                            <div class="splash-highlight-box">关闭浏览器摄像头权限是完全正确的做法——我支持每一位用户保护自己的隐私权益。若误解持续扩散，将考虑移除该装饰功能。</div>
-                        </div>
-                    </div>
-
-                    <div class="splash-slide" data-index="5">
-                        <div class="splash-slide-tag">入场承诺</div>
-                        <div class="splash-slide-title">请留下你的承诺</div>
-                        <div class="splash-pledge-desc">在下方输入框中，<em style="color:rgba(var(--accent-color-rgb,197,164,126),0.8);font-style:normal;">逐字抄写</em>以下承诺，即可进入网站。</div>
-                        <div class="splash-pledge-required" id="splash-pledge-text">我绝不盈利、造谣、污蔑或嘲讽，并对自己的使用行为负完全责任</div>
-                        <input class="splash-pledge-input" id="splash-pledge-input" type="text" placeholder="请在此逐字输入上方承诺…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-                        <div class="splash-pledge-hint" id="splash-pledge-hint">请完整输入上方承诺后方可进入</div>
-                    </div>
-
-                </div>
-
-                <div class="splash-divider"></div>
-                <div class="splash-footer" style="padding:0;">
-                    <button class="splash-btn splash-btn-ghost" id="splash-prev-btn" disabled>
-                        <i class="fas fa-arrow-left"></i> 上一页
-                    </button>
-                    <span class="splash-page-num" id="splash-page-num">1 / 6</span>
-                    <button class="splash-btn splash-btn-next" id="splash-next-btn">
-                        下一页 <i class="fas fa-arrow-right"></i>
-                    </button>
-                    <button class="splash-btn splash-btn-enter" id="splash-enter-btn" style="display:none;">
-                        进入 <i class="fas fa-heart"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-    </dialog>
-
-    <div class="welcome-animation" id="welcome-animation" data-awaiting-guide>
+    <div class="welcome-animation" id="welcome-animation">
         <div class="welcome-bg-gradient"></div>
         <div class="stars-container" id="stars-container"></div>
         <div class="welcome-particles" id="welcome-particles"></div>
@@ -523,10 +236,10 @@
                 <div class="continue-btn-wrapper" id="continue-btn-wrapper">
                     <div class="continue-sub-btns" id="continue-sub-btns">
                         <button class="continue-sub-btn input-btn" id="continue-reply-btn" title="继续回复">
-                            <i class="fa-solid fa-play" aria-hidden="true"></i>
+                            <i class="fa-solid fa-comment-dots"></i>
                         </button>
                         <button class="continue-sub-btn input-btn shut-up-sub-btn" id="shutUpBtn" title="打断对方回复">
-                            <i class="fa-solid fa-stop" aria-hidden="true"></i>
+                            <i class="fa-solid fa-comment-slash"></i>
                         </button>
                     </div>
                     <button type="button" class="action-btn input-btn composer-line-btn" id="continue-btn" title="继续或打断回复" aria-label="继续或打断回复">
@@ -1512,6 +1225,24 @@
                                 <input type="range" min="0" max="100" step="5" value="10" class="font-size-slider" id="dreamfree-prob" aria-label="自由拼词触发概率">
                                 <span class="cs-slider-val" id="dreamfree-prob-val">10%</span>
                             </div>
+                            <div style="padding: 8px 14px;">
+                                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px; font-weight:500;">拼法权重（按比例抽取）</div>
+                                <div class="cs-slider-row">
+                                    <span class="cs-slider-label" style="width: 84px;flex-shrink:0;">跨卡截字</span>
+                                    <input type="range" min="0" max="100" step="5" value="45" class="font-size-slider" id="df-prob-cards" aria-label="跨卡截字权重" oninput="window.DreamFree.updateProb('cards', this.value)">
+                                    <span class="cs-slider-val" id="df-prob-cards-val">45</span>
+                                </div>
+                                <div class="cs-slider-row">
+                                    <span class="cs-slider-label" style="width: 84px;flex-shrink:0;">字卡＋词典</span>
+                                    <input type="range" min="0" max="100" step="5" value="35" class="font-size-slider" id="df-prob-dictionary" aria-label="字卡加词典权重" oninput="window.DreamFree.updateProb('dictionary', this.value)">
+                                    <span class="cs-slider-val" id="df-prob-dictionary-val">35</span>
+                                </div>
+                                <div class="cs-slider-row">
+                                    <span class="cs-slider-label" style="width: 84px;flex-shrink:0;">整句＋片段</span>
+                                    <input type="range" min="0" max="100" step="5" value="20" class="font-size-slider" id="df-prob-sentence" aria-label="整句加片段权重" oninput="window.DreamFree.updateProb('sentence', this.value)">
+                                    <span class="cs-slider-val" id="df-prob-sentence-val">20</span>
+                                </div>
+                            </div>
                             <div class="setting-pill-row" id="dreamfree-saved-toggle">
                                 <span class="setting-pill-icon"><i class="fas fa-bookmark"></i></span>
                                 <span class="setting-pill-label">使用已保存的拼词素材</span>
@@ -1763,47 +1494,6 @@
 
     <div class="modal" id="data-modal">
         <div class="modal-content">
-        </div>
-    </div>
-
-    <div class="modal" id="disclaimer-modal" role="dialog" aria-modal="true" aria-labelledby="disclaimer-title">
-        <div class="modal-content">
-            <div class="modal-title" id="disclaimer-title">
-                <i class="fas fa-scroll"></i><span>声明与致谢</span>
-            </div>
-            <div id="disclaimer-content" style="font-size: 14px; line-height: 1.8; color: var(--text-secondary); max-height: 50vh; overflow-y: auto; padding-right: 10px;">
-                <div style="text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed var(--border-color);">
-                    <h3 style="color: var(--accent-color); margin-bottom: 10px;">特别鸣谢</h3>
-                    <div style="text-align: center; margin: 15px 0; padding: 10px; background-color: var(--secondary-bg); border-radius: 8px; border-left: 4px solid var(--accent-color);">
-                        <p style="margin: 5px 0; color: var(--text-primary);">
-                            参考了 <strong>B站 @molina-3- 的传讯网站</strong>
-                        </p>
-                        <p style="margin: 5px 0; font-weight: bold; color: #e53935;">
-                            如果需要更好的沟通体验 请支持哦！
-                        </p>
-                    </div>
-                    <p>感谢 <strong>@苏铂潼</strong></p>
-                    <p style="font-size: 12px; opacity: 0.8;">小红书号：9568228497</p>
-                    <p style="font-size: 12px; margin-top: 5px; font-style: italic;">(聊天统计部分代码参考)</p>
-                </div>
-                <div style="margin-top: 15px;">
-                    <p style="font-weight: bold; color: var(--text-primary); text-align: center;">
-                        原创：小红书 @milk (1149615009)
-                    </p>
-                    <p style="font-weight: bold; color: var(--text-primary); text-align: center;">
-                        二创：小红书@不吃猪排（63075890114）
-                    </p>
-                    <p style="color: #e53935; font-weight: bold; text-align: center; margin-top: 10px; border: 1px solid #e53935; padding: 5px; border-radius: 5px;">
-                        此代码绝对禁止商用和盈利行为，一旦发现追究到底
-                    </p>
-                    <p style="text-align: center; margin-bottom: 15px;">支持二改二传，感谢使用！</p>
-                    <li style="text-align: center; font-size: 1.1em; color: #8A2BE2; list-style: none; margin: 5px 0;"><b>反对性别暴力</b></li>
-                    <li style="text-align: center; font-size: 1.1em; color: #8A2BE2; list-style: none; margin: 5px 0;"><b>尊重不该是奢求,安全必须是底线</b></li>
-                </div>
-            </div>
-            <div class="modal-buttons" style="margin-top: 20px;">
-                <button class="modal-btn modal-btn-primary" id="accept-disclaimer" type="button" style="width: 100%;">关闭</button>
-            </div>
         </div>
     </div>
 
@@ -3127,7 +2817,7 @@
     <script src="js/features/where-config.js"></script>
     <script src="js/features/where.js?v=5"></script>
     <script src="js/features/what-are-you-doing.js?v=6"></script>
-    <script src="js/features/moment-status.js?v=31"></script>
+    <script src="js/features/moment-status.js?v=30"></script>
     <script src="js/features/qa.js?v=2"></script>
     <script src="js/features/qa-live.js?v=1"></script>
     <script src="js/features/message-cards.js?v=10"></script>
@@ -3140,8 +2830,8 @@
     <!-- == 合并模块 == -->
     <script src="js/games.js?v=12"></script>
     <script src="js/features.js?v=10"></script>
-    <script src="js/data.js?v=5"></script>
-    <script src="js/onboarding.js?v=5"></script>
+    <script src="js/data.js?v=3"></script>
+    <script src="js/onboarding.js?v=4"></script>
     <script src="js/listeners.js?v=20"></script>
     <script src="js/features/game-invites.js?v=1"></script>
     <script src="js/features/memory-match.js?v=9"></script>
@@ -3152,9 +2842,8 @@
     <script src="js/features/red-packets.js?v=5"></script>
     <script src="js/features/home-image-crop.js?v=4"></script>
     <script src="js/features/music-player.js?v=10"></script>
-    <script src="js/home-shell.js?v=25"></script>
-    <script src="js/features/transmission-guide.js?v=5"></script>
-    <script src="js/app.js?v=14"></script>
+    <script src="js/home-shell.js?v=26"></script>
+    <script src="js/app.js?v=8"></script>
 
         <!-- ⚡ PWA 持久化：防止 iOS 清空数据 -->
         <script>
