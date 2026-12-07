@@ -111,17 +111,16 @@
         return [data.note, data.mood && ('心情：' + data.mood.label), data.place && ('地点：' + data.place.label), data.meal].filter(Boolean).join('\n');
     }
 
-    function emotionLine(label, tagged) {
+    function emotionLine(label) {
         const line = el('div', '', 'status-moment-emotion');
-        if (tagged) line.append(el('span', '心情：', 'status-moment-emotion-label'));
-        line.append(el('b', label));
+        line.append(el('span', label, 'status-moment-emotion-label status-moment-mood-label'));
         return line;
     }
 
     function appendReplyDetails(bubble, emotion, isDreamFree, isCollected) {
         if (!emotion && !isDreamFree && !isCollected) return;
         const caption = el('div', '', 'status-moment-reply-emotion');
-        const line = emotion ? emotionLine(emotion, true) : el('div', '', 'status-moment-emotion');
+        const line = emotion ? emotionLine(emotion) : el('div', '', 'status-moment-emotion');
         if (isDreamFree) line.append(el('span', '自由拼词', 'status-moment-emotion-label'));
         if (isCollected) line.append(el('span', '已收藏', 'status-moment-emotion-label'));
         caption.append(line);
@@ -218,13 +217,12 @@
             card.append(el('strong', '此刻状态'));
         }
         if (data.mood) {
-            const mood = emotionLine(data.mood.label, isOwn || both || data.note);
+            const mood = emotionLine(data.mood.label);
             if (both) {
                 card.append(mood);
                 if (data.note) card.append(el('p', '留言：' + data.note));
             } else {
                 if (data.note) card.append(el('p', data.note), el('hr'));
-                else if (!isOwn) card.append(el('strong', '心情'), el('hr'));
                 card.append(mood);
             }
         }

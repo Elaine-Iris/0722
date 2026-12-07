@@ -22,6 +22,27 @@
         saveAvatarBtn: document.getElementById('save-avatar'),
     };
 
+    const disclaimer = document.getElementById('disclaimer-modal');
+    const closeDisclaimerButton = document.getElementById('accept-disclaimer');
+    const disclaimerSeenKey = 'transmission_disclaimer_seen_v1';
+    const visitKey = 'transmissionVisited';
+    const hasVisited = safeGetItem(visitKey) || safeGetItem(disclaimerSeenKey);
+    safeSetItem(visitKey, '1');
+
+    function closeDisclaimer() {
+        try {
+            localStorage.setItem(disclaimerSeenKey, '1');
+        } catch (error) { /* 存储不可用时仍允许关闭。 */ }
+        hideModal(disclaimer);
+    }
+
+    closeDisclaimerButton?.addEventListener('click', closeDisclaimer);
+    disclaimer?.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        closeDisclaimer();
+    });
+
     // ===== 工具函数 =====
     function updateLoader(text, width) {
         if (DOM.welcomeSubtitle) DOM.welcomeSubtitle.textContent = text;
@@ -33,6 +54,7 @@
         DOM.welcomeScreen.classList.add('hidden');
         setTimeout(() => {
             DOM.welcomeScreen.style.display = 'none';
+            window.TransmissionUsageGuide?.showPrompt();
         }, 800);
     }
 
@@ -381,6 +403,7 @@
             try {
                 if (localStorage.getItem('dailyGreetingShown') === new Date().toDateString()) return;
                 if (typeof checkPartnerDailyMood === 'function') checkPartnerDailyMood();
+                if (!hasVisited || window.TransmissionUsageGuide?.invitedThisVisit()) return;
                 if (typeof _buildDailyGreeting === 'function') _buildDailyGreeting();
                 const modal = document.getElementById('daily-greeting-modal');
                 if (modal) {
@@ -414,10 +437,16 @@
     });
 
     // ===== 启动 =====
+    async function startApp() {
+        await window.TransmissionGuide?.show();
+        DOM.welcomeScreen?.removeAttribute('data-awaiting-guide');
+        await initializeApp();
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initializeApp);
+        document.addEventListener('DOMContentLoaded', startApp);
     } else {
-        initializeApp();
+        startApp();
     }
 
 const cancelBtn = document.getElementById('cancel-session');

@@ -53,13 +53,23 @@
         +     '<button id="import-chat-btn"></button>'
         +   '</div>'
 
-        +   '<div class="dm-section-label"><i class="fas fa-bell"></i> 通知</div>'
+        +   '<div class="dm-section-label"><i class="fas fa-bell"></i> 通知与关于</div>'
         +   '<div class="dm-row-card">'
         +     '<div class="dm-row-item">'
         +       '<div class="dm-row-icon amber"><i class="fas fa-bell"></i></div>'
         +       '<div class="dm-row-info"><div class="dm-row-title">后台消息推送</div><div class="dm-row-desc" id="notif-status-text">收到新消息时弹出提醒</div></div>'
         +       '<label class="dm-toggle-pill"><input type="checkbox" id="notif-permission-toggle" onchange="handleNotifToggle(this)"><span class="dm-toggle-slider"></span></label>'
         +     '</div>'
+        +     '<button type="button" class="dm-row-item" id="open-usage-guide-btn" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer">'
+        +       '<span class="dm-row-icon slate"><i class="fas fa-book-open" aria-hidden="true"></i></span>'
+        +       '<span class="dm-row-info"><span class="dm-row-title" style="display:block">使用说明</span></span>'
+        +       '<i class="fas fa-chevron-right" aria-hidden="true" style="color:var(--text-secondary)"></i>'
+        +     '</button>'
+        +     '<button type="button" class="dm-row-item" id="open-credits-btn" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer">'
+        +       '<span class="dm-row-icon slate"><i class="fas fa-scroll" aria-hidden="true"></i></span>'
+        +       '<span class="dm-row-info"><span class="dm-row-title" style="display:block">声明与致谢</span><span class="dm-row-desc" style="display:block">开源声明、致谢名单</span></span>'
+        +       '<i class="fas fa-chevron-right" aria-hidden="true" style="color:var(--text-secondary)"></i>'
+        +     '</button>'
         +   '</div>'
 
         +   '<div class="dm-section-label danger-label"><i class="fas fa-triangle-exclamation"></i> 危险操作</div>'
@@ -132,6 +142,8 @@
     function isCorrect(mc) {
         return mc.querySelector('.dm-topbar') !== null
             && mc.querySelector('.dm-storage-card') !== null
+            && mc.querySelector('#open-credits-btn') !== null
+            && mc.querySelector('#open-usage-guide-btn') !== null
             && mc.querySelector('.dm6') === null
             && mc.querySelector('.dm6-tabs') === null;
     }
@@ -261,6 +273,13 @@
             if (dataModal && typeof hideModal === 'function') hideModal(dataModal);
             var settingsModal = document.getElementById('settings-modal');
             if (settingsModal && typeof showModal === 'function') showModal(settingsModal);
+        });
+
+        mc.querySelector('#open-credits-btn').addEventListener('click', function () {
+            var disclaimer = document.getElementById('disclaimer-modal');
+            if (!disclaimer) return;
+            hideModal(document.getElementById('data-modal'));
+            showModal(disclaimer, disclaimer.querySelector('#accept-disclaimer'));
         });
 
         var tileFullBackup = mc.querySelector('#dm-tile-full-backup');
