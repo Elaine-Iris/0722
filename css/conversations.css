@@ -79,7 +79,7 @@ body.typing-indicator-disabled .chat-typing-title { display: none !important; }
     white-space: nowrap;
     cursor: pointer;
 }
-#native-typing-title { grid-area: 1 / 2; align-self: end; font-size: 14px; line-height: 1.2; }
+#native-typing-title { order: 1; font-size: 11.5px; font-weight: 600; text-align: center; }
 .ti-position-toggle { padding: 10px 14px; border-radius: 14px; background: var(--primary-bg); }
 .ti-position-toggle .setting-pill-knob { display: block; }
 body.typing-indicator-at-top #ti-preview-text { color: var(--text-primary) !important; opacity: 1 !important; }

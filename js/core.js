@@ -981,6 +981,7 @@ function manageAutoSendTimer() {
             DOMElements.me.statusText.textContent = settings.myStatus;
             if (typeof window.updateDynamicNames === 'function') window.updateDynamicNames();
             document.documentElement.style.setProperty('--font-size', `${settings.fontSize}px`);
+            window.ChatMediaSize?.apply(settings);
             
             const fontToUse = settings.messageFontFamily || DEFAULT_MESSAGE_FONT_FAMILY;
             
@@ -1454,7 +1455,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef, conversatio
                 content = `<div class="xv-message-text">${textHtml}</div>`;
             }
             if (msg.image && !conversationView) {
-                const stickerSize = isStickerImage ? 'max-width:120px !important; max-height:120px !important; ' : '';
+                const stickerSize = isStickerImage ? 'max-width:var(--chat-sticker-native-limit,120px) !important; max-height:var(--chat-sticker-native-limit,120px) !important; ' : '';
                 content += `<img src="${msg.image}" class="${imageClass}" alt="图片" style="${stickerSize}width:auto !important; height:auto !important; object-fit:contain !important; border-radius:12px;${!isImageOnly ? ' margin-top: 6px;' : ''} cursor:pointer;" onclick="viewImage('${msg.image}')">`;
             }
         }
@@ -2320,9 +2321,8 @@ const addMessage = (message) => {
             }
 
             const replyCount = contextual ? 1 : Math.random() < 0.75 ? 1 : Math.random() < 0.95 ? 2 : 3;
-            const mainCards = availableReplyCards('custom');
-            const learnedCards = availableReplyCards('learned');
-            const replyPoolOnce = contextual ? [contextual] : [...new Set([...mainCards, ...learnedCards])];
+            const replyPoolOnce = contextual ? [contextual] : getReplyCardPool();
+            const spliceSources = contextual ? [] : [...availableReplyCards('custom'), ...availableReplyCards('learned')];
             if (!replyPoolOnce.length) {
                 hideNativeTyping();
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
@@ -2363,26 +2363,13 @@ const addMessage = (message) => {
                         throttledSaveData();
                         renderMessages(true);
                     }
-                    const replyPool = replyPoolOnce;
-                    const pickPool = !contextual && learnedCards.length && (!mainCards.length || Math.random() < .2)
-                        ? learnedCards : (contextual ? replyPool : mainCards);
-                    // 被屏蔽或无效项直接换下一个，尽量保证每次都产出可用回复
-                    let replyText = '';
-                    for (let t = 0; t < 6; t++) {
-                        const picked = pickPool[Math.floor(Math.random() * pickPool.length)];
-                        if (picked && String(picked).trim()) {
-                            replyText = String(picked).trim();
-                            break;
-                        }
-                    }
-
                     let dreamFreeText = null;
                     try {
                         if (!contextual && window.DreamFree) {
-                            dreamFreeText = window.DreamFree.build(replyPool);
-                            if (dreamFreeText) replyText = dreamFreeText;
+                            dreamFreeText = window.DreamFree.build(spliceSources);
                         }
-                    } catch (e) { /* 拼词失败时使用已抽取的字卡。 */ }
+                    } catch (e) { /* 拼词失败时改为抽取字卡。 */ }
+                    const replyText = dreamFreeText || sampleReplyCards(replyPoolOnce, 1)[0]?.trim() || '';
 
                     if (!replyText && i === replyCount - 1) {
                         (function(){try{if(window._typingIndicatorAutoHideTimer){clearTimeout(window._typingIndicatorAutoHideTimer);window._typingIndicatorAutoHideTimer=null;}}catch(e){}var _tiW=document.getElementById('typing-indicator-wrapper');if(_tiW){var _tiInner=_tiW.querySelector('.typing-indicator');if(_tiInner){_tiInner.classList.add('hiding');setTimeout(function(){_tiW.style.display='none';if(_tiInner)_tiInner.classList.remove('hiding');},240);}else{_tiW.style.display='none';}}})();

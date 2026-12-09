@@ -17,7 +17,7 @@
     }
 
     function topLabel() {
-        return tiCustomText || '对方正在输入...';
+        return tiCustomText || '对方正在输入......';
     }
 
     function activeProfile() {

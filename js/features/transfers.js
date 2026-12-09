@@ -194,17 +194,7 @@
     function roleNote(isSpecial) {
         if (Math.random() >= 0.65) return '';
         if (isSpecial && Math.random() < 0.25) return specialNotes[randomInt(0, specialNotes.length - 1)];
-        let disabled = [];
-        try { disabled = JSON.parse(localStorage.getItem('disabledReplyItems') || '[]'); } catch {}
-        const excluded = new Set(Array.isArray(disabled) ? disabled : []);
-        for (const group of window.customReplyGroups || []) {
-            if (group.disabled && Array.isArray(group.items)) group.items.forEach(card => excluded.add(card));
-        }
-        const pool = [...new Set(customReplies.filter(card => typeof card === 'string' && card.trim() && !excluded.has(card)))];
-        const picks = [];
-        const count = Math.min(pool.length, randomInt(1, 2));
-        for (let index = 0; index < count; index++) picks.push(pool.splice(randomInt(0, pool.length - 1), 1)[0].trim());
-        return picks.join(' ');
+        return sampleReplyCards(getReplyCardPool(), randomInt(1, 2), true).map(card => card.trim()).join(' ');
     }
 
     function sendFromRole(id = activeThread()?.id) {

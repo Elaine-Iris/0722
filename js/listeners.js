@@ -795,6 +795,7 @@ if (anytimeToggle) {
             });
 
             fontSizeSlider.addEventListener('change', throttledSaveData);
+            window.ChatMediaSize?.mount(() => settings, throttledSaveData);
 
             const avatarToggle = document.getElementById('in-chat-avatar-toggle-2');
             const avatarSizeControl = document.getElementById('in-chat-avatar-size-control-2');

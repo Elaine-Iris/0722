@@ -277,17 +277,8 @@ function checkPartnerDailyMood() {
         const randomMood = getAllMoodOptions()[Math.floor(Math.random() * getAllMoodOptions().length)];
         roleMood.partner = randomMood.key;
         try {
-            const cReplies = (typeof customReplies !== 'undefined') ? customReplies : (window._customReplies || []);
-            const sourcePool = [...cReplies];
-            if (sourcePool.length > 0) {
-                const count = Math.floor(Math.random() * 3) + 1;
-                const chosen = [];
-                const shuffled = [...sourcePool].sort(() => Math.random() - 0.5);
-                for (let i = 0; i < Math.min(count, shuffled.length); i++) {
-                    chosen.push(shuffled[i]);
-                }
-                roleMood.partnerNote = chosen.join('　');
-            }
+            const pool = getReplyCardPool();
+            if (pool.length) roleMood.partnerNote = sampleReplyCards(pool, 1 + Math.floor(Math.random() * 3), true).join('　');
         } catch(e) {  }
         saveMoodData();
     }

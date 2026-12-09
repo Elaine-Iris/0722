@@ -20,8 +20,8 @@
     const cardSeparator = '  ';
     const formatPartnerComment = value => String(value ?? '').trim().replace(/[ \t]*(?:\r\n?|\n)[ \t\r\n]*/g, cardSeparator);
     function library() {
-        const pool = typeof customReplies !== 'undefined' ? customReplies : window._customReplies;
-        return (Array.isArray(pool) ? pool : []).map(x => typeof x === 'string' ? x : x && (x.text || x.content || x.card)).filter(x => typeof x === 'string' && x.trim());
+        const items = customReplies.map(card => typeof card === 'string' ? card : card && (card.text || card.content || card.card));
+        return getReplyCardPool({ items });
     }
     function createRecord(data, pool, now = Date.now(), random = Math.random) {
         if (!pool.length) throw new Error('先在现有字卡库里添加字卡，再来问问 Ta 吧。');

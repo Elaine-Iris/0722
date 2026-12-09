@@ -301,7 +301,7 @@
         return replyLibCache;
     }
     function getReplyLibrary() {
-        return getLetterReplyPool(getMomentMainCards());
+        return getReplyCardPool({ scene: true, items: getMomentMainCards() });
     }
     function getStickerLibrary() {
         var fromWindow = findStickerLibraryFromWindow();
@@ -313,7 +313,7 @@
     }
 
     function getRandomReplyCards(count) {
-        return drawSceneReplyCards(count, getMomentMainCards(), [], true);
+        return drawSceneReplyCards(count, { items: getMomentMainCards(), unique: true });
     }
     function getRandomSticker(roleId) {
         var lib = window.StickerAssets?.available(roleId) || getStickerLibrary();

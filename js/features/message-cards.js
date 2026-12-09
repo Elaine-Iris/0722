@@ -45,7 +45,7 @@
             ...(Array.isArray(customEmojis) ? customEmojis : []),
             ...(CONSTANTS.REPLY_EMOJIS || [])
         ].filter(text => typeof text === 'string' && text.trim());
-        return drawSceneReplyCards(n, customReplies, emojis);
+        return drawSceneReplyCards(n, { fallback: availableReplyCards('custom', true, emojis) });
     }
     function randInt(min, max) {
         return min + Math.floor(Math.random() * (max - min + 1));

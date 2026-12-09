@@ -666,7 +666,8 @@
         timers.set(item.id, pending);
         const low = Math.max(0, Number(settings.replyDelayMin) || 0);
         const high = Math.max(low, Number(settings.replyDelayMax) || low);
-        const pool = [...availableReplyCards('custom'), ...availableReplyCards('learned')];
+        const pool = getReplyCardPool();
+        const spliceSources = [...availableReplyCards('custom'), ...availableReplyCards('learned')];
         let reactionPlanned = false;
         for (const id of ids) {
             if (!role(id)) continue;
@@ -703,8 +704,8 @@
                     }
                     window.MessageReactions.removePartnerReaction(item.messages);
                 }
-                const dreamFreeText = !preferredReply ? window.DreamFree?.build(pool) : null;
-                let text = preferredReply || dreamFreeText || pool[Math.floor(Math.random() * pool.length)] || '我在听。';
+                const dreamFreeText = !preferredReply ? window.DreamFree?.build(spliceSources) : null;
+                let text = preferredReply || dreamFreeText || sampleReplyCards(pool, 1)[0] || '我在听。';
                 const partnerEmotion = window.MomentStatus?.pickReplyEmotion?.();
                 const speakerFields = {sender: name(speaker), roleId: id, author: name(speaker), avatar: avatar(speaker)};
                 const voices = Array.isArray(settings.voiceLibrary) ? settings.voiceLibrary.filter(entry => entry?.id) : [];
