@@ -578,7 +578,7 @@
   }
   const previews=[...settingsPanel.querySelectorAll('[data-preview-group]')]
    .flatMap(group=>Array.from({length:4},()=>group.appendChild(document.createElement('button'))));
-  let selectedTile=0, selectedPosition=null, upload=null, busy=false, lastTap=null, renderedConfig;
+  let selectedTile=0, selectedPosition=null, upload=null, busy=false, renderedConfig;
   const positionButtons=positions.map((position,index)=>{
    const button=document.createElement('button');
    button.type='button';
@@ -636,7 +636,7 @@
    $('hs-widget-countdown-name').textContent=name;
    $('hs-widget-countdown-days').textContent=selected?String(Math.abs(remaining)):'—';
    $('hs-widget-countdown-unit').textContent=unit;
-   cards.countdown.setAttribute('aria-label',selected?name+' '+(remaining===0?unit:Math.abs(remaining)+' '+unit)+'，双击更改':unit);
+   cards.countdown.setAttribute('aria-label',selected?name+' '+(remaining===0?unit:Math.abs(remaining)+' '+unit)+'，点击更改':unit);
    const values={name,days:selected?String(Math.abs(remaining)):'33',unit:selected?unit:'天'};
    for(const {key,preview} of textRows)preview.textContent=values[key];
    for(const node of [numberRow.line,numberRow.preview]){
@@ -763,16 +763,7 @@
     if(!id||days().some(item=>String(item.id)===id))commit({homeCountdownId:id});
    }
   };
-  cards.countdown.ondblclick=()=>{lastTap=null;openCountdown();};
-  cards.countdown.onclick=event=>{
-   if(event.detail===0){openCountdown();return;}
-   if(event.pointerType!=='touch'&&!event.sourceCapabilities?.firesTouchEvents)return;
-   const {timeStamp,clientX,clientY}=event;
-   if(lastTap&&timeStamp-lastTap.timeStamp<350&&Math.hypot(clientX-lastTap.clientX,clientY-lastTap.clientY)<30){
-    lastTap=null;
-    openCountdown();
-   }else lastTap={timeStamp,clientX,clientY};
-  };
+  cards.countdown.onclick=openCountdown;
   return refresh;
  }
 
@@ -1083,12 +1074,7 @@
   const darkRange=$('hs-home-dark-range'),darkValue=$('hs-home-dark-value');
   const preview=$('hs-home-glass-preview');
   if(!entry||!panel)return;
-  let busy=false,lastTap=null,lastImages,lastWallpaper;
-  const open=()=>{
-   if(modalOpen())return;
-   showModal($('appearance-modal'));
-   entry.click();
-  };
+  let busy=false,lastImages,lastWallpaper;
   const previewGlass=()=>{
    const transparency=Number(range.value);
    value.textContent=transparency+'%';
@@ -1158,17 +1144,6 @@
    if(range!==document.activeElement){range.value=String(glassTransparency());previewGlass();}
    if(darkRange!==document.activeElement){darkRange.value=String(homeDarkness());previewDark();}
   };
-  const isBlank=event=>!event.target.closest('button,input,.hs-home-music,.hs-home-functions,.hs-home-photos,.sc-calendar-card,.hs-shortcut-group');
-  home.addEventListener('dblclick',event=>{if(isBlank(event))open();});
-  home.addEventListener('click',event=>{
-   const touch=event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents;
-   if(!touch||!isBlank(event)){lastTap=null;return;}
-   const {clientX:x,clientY:y,timeStamp:time}=event;
-   if(lastTap&&time-lastTap.time<350&&Math.hypot(x-lastTap.x,y-lastTap.y)<32){
-    lastTap=null;open();
-   }else lastTap={x,y,time};
-  });
-  home.addEventListener('scroll',()=>{lastTap=null;},{passive:true});
   entry.onclick=()=>{
    status.textContent='';
    window.showAppearancePanel('home-background');
