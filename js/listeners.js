@@ -1875,6 +1875,7 @@ const savedCover = safeGetItem(APP_PREFIX + 'playerCover');
         });
     }
 
+    window.getMusicPlayerCatalog = () => songs.slice();
     window.selectMusicInviteTrack = (url, name) => {
         const index = songs.findIndex(song => song.url === url);
         if (index >= 0) {

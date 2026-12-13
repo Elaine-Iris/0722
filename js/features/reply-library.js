@@ -63,32 +63,48 @@ function availableReplyCards(tab, scene = false, items = _getGroupCtx(tab).items
     const excluded = new Set(_getGroupCtx(tab).groups
         .filter(group => group.disabled || (scene && group.excludeFromLetters))
         .flatMap(group => group.items || []));
-    return items.filter(text => typeof text === 'string' && text.trim() &&
+    const available = items.filter(text => typeof text === 'string' && text.trim() &&
         !disabled.has(text) && !excluded.has(text));
+    if (tab !== 'learned') return available;
+
+    const seen = mainReplyCardKeys();
+    return available.filter(text => {
+        const key = normalizeStringStrict(text);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
 }
 
-function getReplyCardPool({ scene = false, items = customReplies } = {}) {
-    return [
-        ...availableReplyCards('custom', scene, items),
-        ...availableReplyCards('learned', scene),
-        ...availableReplyCards('dreamfree', scene)
-    ];
+function getReplyCardSources({ items = customReplies, extras = [], scene = false } = {}) {
+    const mainCards = availableReplyCards('custom', scene, items);
+    const learnedCards = availableReplyCards('learned', scene);
+    const spliceSources = [...new Set([...mainCards, ...learnedCards])];
+    const cards = [...new Set([
+        ...spliceSources,
+        ...availableReplyCards('dreamfree', scene),
+        ...availableReplyCards('custom', scene, extras)
+    ].map(text => text.trim()))];
+    return { cards, spliceSources };
 }
 
-function sampleReplyCards(pool, count, unique = false) {
-    let remaining = pool;
+function getLetterReplyPool(items = customReplies) {
+    return getReplyCardSources({ items, scene: true }).cards;
+}
+
+function drawSceneReplyCards(count, items = customReplies, extras = [], unique = false) {
+    const { cards, spliceSources } = getReplyCardSources({ items, extras, scene: true });
     const picked = [];
-    while (picked.length < count && remaining.length) {
-        const text = remaining[Math.floor(Math.random() * remaining.length)];
+    for (let i = 0; i < count; i++) {
+        const fresh = window.DreamFree?.build(spliceSources, { scene: true });
+        const pool = unique ? cards.filter(text => !picked.includes(text)) : cards;
+        const freshCard = fresh && (!unique || !picked.includes(fresh)) ? fresh : null;
+        const text = freshCard || pool[Math.floor(Math.random() * pool.length)];
+        if (!text) break;
+        if (freshCard) addDreamReplyCard('dreamfree', freshCard);
         picked.push(text);
-        if (unique) remaining = remaining.filter(card => card !== text);
     }
     return picked;
-}
-
-function drawSceneReplyCards(count, { items = customReplies, fallback = [], unique = false } = {}) {
-    const pool = getReplyCardPool({ scene: true, items });
-    return sampleReplyCards(pool.length ? pool : fallback, count, unique);
 }
 
 function addDreamReplyCard(tab, text) {

@@ -4,9 +4,9 @@
     const prototype = window.HTMLDialogElement?.prototype;
     const deferred = new Set();
     let previousShow, callHost, engaged = false;
-    const state = () => window.ChatGames?.playState?.() || window.MemoryMatch?.playState?.();
+    const state = () => window.ChatGames?.playState?.() || window.MemoryMatch?.playState?.() || window.WatchRoom?.playState?.();
     const active = () => Boolean(state());
-    const isPartner = id => Boolean(id && state()?.partnerId === id);
+    const isPartner = id => Boolean(id && (state()?.partnerId === id || state()?.partnerIds?.includes(id)));
     const holds = id => isPartner(id || window.XavierConversations?.primaryId?.());
     const observer = new MutationObserver(drain);
 
@@ -23,19 +23,27 @@
     }
 
     function holdDialog() {
+        if (this.dataset.activityDialog === 'watch-room' || this.dataset.activityDialog === 'chat-games') return previousShow.call(this);
         deferred.add(this);
     }
 
+    const heldPartners = new Set();
     function sync() {
         const playing = active();
-        if (playing === engaged) return;
-        engaged = playing;
-        root.toggleAttribute('data-game-quiet',playing);
-        if (playing && state()?.partnerId) {
-            const id = state().partnerId;
-            if (holds()) window.cancelPartnerReply?.();
+        const next = new Set(state()?.partnerIds || [state()?.partnerId].filter(Boolean));
+        for (const id of next) {
+            if (heldPartners.has(id)) continue;
+            if (id === window.XavierConversations?.primaryId()) window.cancelPartnerReply?.();
             window.XavierConversations?.cancelRepliesForGame?.(id);
         }
+        heldPartners.clear();
+        next.forEach(id => heldPartners.add(id));
+        if (playing === engaged) {
+            window.dispatchEvent(new Event('game-quiet-change'));
+            return;
+        }
+        engaged = playing;
+        root.toggleAttribute('data-game-quiet',playing);
         if (playing && prototype?.showModal) {
             previousShow = prototype.showModal;
             prototype.showModal = holdDialog;

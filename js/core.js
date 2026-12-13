@@ -1297,6 +1297,18 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef, conversatio
         return fragment;
     }
 
+    if (msg.type === 'watch-room-result' && msg.watchResult) {
+        const wrapper=document.createElement('div');
+        wrapper.className='system-message';
+        wrapper.dataset.id=msg.id;
+        const card=window.WatchRoom?.renderChatCard(msg);
+        if(card)wrapper.append(card);
+        attachChatEntryActions(wrapper,msg,conversationView,card);
+        fragment.append(wrapper);
+        lastSenderRef.current='system';
+        return fragment;
+    }
+
     if (msg.type === 'memory-match-result' && msg.memoryMatchResult) {
         const result = msg.memoryMatchResult;
         const display = window.MemoryMatch?.describeChatResult(result, systemPartnerName) || result;
@@ -1310,7 +1322,8 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef, conversatio
         mode.textContent = result.mode;
         const outcome = document.createElement('strong');
         outcome.className = 'memory-chat-result-outcome';
-        outcome.dataset.winner = result.won === true ? 'user' : result.mode === '记忆竞速' && result.won === false ? 'partner' : 'none';
+        const versus = result.mode === '记忆竞速' || result.key === 'gomoku';
+        outcome.dataset.winner = result.won === true ? 'user' : versus && result.won === false ? 'partner' : 'none';
         outcome.textContent = display.outcome;
         const line = document.createElement('p');
         line.className = 'memory-chat-result-reply';
@@ -1326,7 +1339,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef, conversatio
             scores.append(partnerScore, playerScore);
             card.append(scores);
         }
-        card.append(line);
+        if (result.reply) card.append(line);
         wrapper.appendChild(card);
         attachChatEntryActions(wrapper, msg, conversationView, card);
         fragment.appendChild(wrapper);
@@ -1550,7 +1563,7 @@ function createMessageFragment(msg, prevMsg, nextMsg, lastSenderRef, conversatio
    // 👇 新增编辑按钮（仅自己的消息显示）
    if (msg.type === 'voice' && msg.voiceId) {
        // 语音消息：显示/收起下方文字（不弹编辑）
-       actionsHTML += `<button class="meta-action-btn voice-text-btn" title="转文字" onclick="window.VoiceLibrary && window.VoiceLibrary.toggleTranscript && window.VoiceLibrary.toggleTranscript(this)"><span style="font-family:'Noto Serif SC',serif;font-size:13px;font-weight:700;line-height:1;">文</span></button>`;
+       actionsHTML += `<button class="meta-action-btn voice-text-btn" title="转文字" onclick="window.VoiceLibrary && window.VoiceLibrary.toggleTranscript && window.VoiceLibrary.toggleTranscript(this)"><span style="font-family:var(--font-family);font-size:13px;font-weight:700;line-height:1;">文</span></button>`;
    } else if (conversationView?.group && msg.type === 'normal' && msg.text && !statusCard && !transferContent && !surveyCard) {
        actionsHTML += '<button type="button" class="meta-action-btn edit-btn" title="编辑消息" aria-label="编辑消息"><i class="fas fa-pen"></i></button>';
    } else if (!conversationView && msg.sender === 'user' && !statusCard && !transferContent && !surveyCard) {
@@ -2337,9 +2350,10 @@ const addMessage = (message) => {
             }
 
             const replyCount = contextual ? 1 : Math.random() < 0.75 ? 1 : Math.random() < 0.95 ? 2 : 3;
-            const replyPoolOnce = contextual ? [contextual] : getReplyCardPool();
-            const spliceSources = contextual ? [] : [...availableReplyCards('custom'), ...availableReplyCards('learned')];
-            if (!replyPoolOnce.length) {
+            const { cards: replyPool, spliceSources } = contextual
+                ? { cards: [contextual], spliceSources: [] }
+                : getReplyCardSources();
+            if (!replyPool.length) {
                 hideNativeTyping();
                 showNotification('回复库可用内容为空（可能被分组禁用或屏蔽），请到「自定义回复」中调整', 'info', 4000);
                 return;
@@ -2379,13 +2393,15 @@ const addMessage = (message) => {
                         throttledSaveData();
                         renderMessages(true);
                     }
+                    let replyText = replyPool[Math.floor(Math.random() * replyPool.length)];
+
                     let dreamFreeText = null;
                     try {
                         if (!contextual && window.DreamFree) {
                             dreamFreeText = window.DreamFree.build(spliceSources);
+                            if (dreamFreeText) replyText = dreamFreeText;
                         }
-                    } catch (e) { /* 拼词失败时改为抽取字卡。 */ }
-                    const replyText = dreamFreeText || sampleReplyCards(replyPoolOnce, 1)[0]?.trim() || '';
+                    } catch (e) { /* 拼词失败时使用已抽取的字卡。 */ }
 
                     if (!replyText && i === replyCount - 1) {
                         (function(){try{if(window._typingIndicatorAutoHideTimer){clearTimeout(window._typingIndicatorAutoHideTimer);window._typingIndicatorAutoHideTimer=null;}}catch(e){}var _tiW=document.getElementById('typing-indicator-wrapper');if(_tiW){var _tiInner=_tiW.querySelector('.typing-indicator');if(_tiInner){_tiInner.classList.add('hiding');setTimeout(function(){_tiW.style.display='none';if(_tiInner)_tiInner.classList.remove('hiding');},240);}else{_tiW.style.display='none';}}})();

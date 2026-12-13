@@ -49,7 +49,7 @@ body.hs-enabled[data-hs-page=messages] > .main-chat-area { display: none !import
     border: 0;
     color: #fff;
     background: radial-gradient(circle, #dd384d 0 11px, transparent 12px);
-    font: 700 16px/1 system-ui, sans-serif;
+    font: 700 16px/1 var(--font-family);
     cursor: pointer;
 }
 #continue-btn:disabled { opacity: .45; cursor: default; }
@@ -79,7 +79,7 @@ body.typing-indicator-disabled .chat-typing-title { display: none !important; }
     white-space: nowrap;
     cursor: pointer;
 }
-#native-typing-title { order: 1; font-size: 11.5px; font-weight: 600; text-align: center; }
+#native-typing-title { grid-area: 1 / 2; align-self: end; font-size: 14px; line-height: 1.2; }
 .ti-position-toggle { padding: 10px 14px; border-radius: 14px; background: var(--primary-bg); }
 .ti-position-toggle .setting-pill-knob { display: block; }
 body.typing-indicator-at-top #ti-preview-text { color: var(--text-primary) !important; opacity: 1 !important; }
@@ -324,7 +324,7 @@ body[data-xv-thread] .header .user-info:has(> #partner-avatar-container), body[d
 #xv-thread .message-image:not(.message-photo) { max-width: min(45vw, 160px); max-height: 160px; object-fit: contain; }
 html[data-theme="dark"] body.with-background #xv-thread .message-meta { color: #e9e9e9; opacity: 1; text-shadow: 0 1px 3px #000; }
 #xv-thread .group-sender-name { color: var(--text-secondary); font-weight: 400; }
-body[data-xv-thread=group] #chat-media-panel > :not(#attachment-btn) { display: none !important; }
+body[data-xv-thread=group] #chat-media-panel > :not(#attachment-btn):not(#chat-watch-room-btn) { display: none !important; }
 body[data-xv-thread=group] #user-sticker-picker .combo-tab-btn:not([data-tab="my-sticker"]),
 body[data-xv-thread=group] #user-sticker-picker button[title="管理表情库"] { display: none !important; }
 
@@ -365,3 +365,28 @@ body[data-xv-thread=group] #user-sticker-picker button[title="管理表情库"] 
     color: var(--text-secondary);
 }
 .xv-row-meta i { font-size: 12px; }
+
+.mi-invite-avatar { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+/* Match the visible edges of invitation and result cards, including old results. */
+.chat-container {
+    --chat-activity-width: 280px;
+}
+.chat-container > :is(.system-message:has(> :is(.mi-card, .memory-chat-result, .wr-result-card)), .memory-chat-result) {
+    align-self: center;
+    box-sizing: border-box;
+    width: min(var(--chat-activity-width), 100%);
+    max-width: 100%;
+}
+.chat-container > .system-message:has(> :is(.mi-card, .memory-chat-result, .wr-result-card)) {
+    padding: 0;
+}
+.chat-container .memory-chat-result {
+    box-sizing: border-box;
+    padding-inline: 0;
+}
+.chat-container :is(.mi-card, .memory-chat-result-card, .wr-result-card) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+}

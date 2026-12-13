@@ -9,6 +9,7 @@
     const drafts = new Map();
     let data, page, thread, title, screen, writing = Promise.resolve();
     let active = null;
+    let threadMessageLimit = HISTORY_BATCH_SIZE;
     let defaultBackground = '';
     let listVisible = false;
     let listScreen = false;
@@ -199,6 +200,8 @@
 
     function preview(item, message) {
         if (!message) return '还没有消息';
+        if (message.watchResult) return '和'+(message.watchResult.participants.length>1?'大家':
+            name(role(message.watchResult.participants[0]?.id))||'Ta')+'一起看 · '+Math.floor(message.watchResult.elapsed/60000)+'分钟';
         if (message.type === 'memory-match-result' && message.memoryMatchResult) {
             const result = message.memoryMatchResult;
             const display = window.MemoryMatch?.describeChatResult(result, item.members ? null : name(item)) || result;
@@ -426,6 +429,7 @@
         updateReplyPreview();
         window.HomeShell.navigate('chat');
         if (!isPrimary(item.id)) {
+            threadMessageLimit = HISTORY_BATCH_SIZE;
             document.body.dataset.xvThread = item.members ? 'group' : 'single';
             title.hidden = thread.hidden = false;
             renderTitle(item);
@@ -470,10 +474,12 @@
         }
     }
 
-    function renderThread() {
+    function renderThread({ prependHistory = false } = {}) {
         const item = conversation(active);
         if (!item || isPrimary(item.id)) return;
-        const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 110;
+        const oldHeight = thread.scrollHeight;
+        const oldTop = thread.scrollTop;
+        const nearBottom = oldHeight - oldTop - thread.clientHeight < 110;
         const typing = isTyping(item);
         const typingTitle = title.querySelector('.chat-typing-title');
         typingTitle.textContent = window.ChatTyping.topLabel();
@@ -481,9 +487,21 @@
         const fragment = new DocumentFragment();
         const spacer = el('div', 'xv-chat-spacer');
         fragment.append(spacer);
-        const entries = item.messages.filter(isVisibleChatMessage);
+        const visible = item.messages.filter(isVisibleChatMessage);
+        const start = item.members ? 0 : Math.max(0, visible.length - threadMessageLimit);
+        const entries = visible.slice(start);
+        if (start > 0) {
+            const loadOlder = button('加载更早的消息', () => {
+                if (active !== item.id) return;
+                threadMessageLimit += HISTORY_BATCH_SIZE;
+                renderThread({ prependHistory: true });
+            });
+            loadOlder.style.alignSelf = 'center';
+            loadOlder.style.flexShrink = '0';
+            fragment.append(loadOlder);
+        }
         const lastSender = {current: null};
-        const byId = new Map(item.messages.map(message => [String(message.id), message]));
+        const byId = item.members ? new Map(item.messages.map(message => [String(message.id), message])) : null;
         const view = {
             id: item.id,
             group: Boolean(item.members),
@@ -550,7 +568,7 @@
         };
         if (!entries.length) fragment.append(el('p', 'system-message', '说点什么，让对话开始吧'));
         entries.forEach((entry, index) => {
-            fragment.append(createMessageFragment(entry, entries[index - 1], entries[index + 1], lastSender, view));
+            fragment.append(createMessageFragment(entry, visible[start + index - 1], entries[index + 1], lastSender, view));
         });
         if (typing) {
             const indicator = el('div', 'typing-indicator xv-typing');
@@ -565,7 +583,8 @@
             fragment.append(indicator);
         }
         thread.replaceChildren(fragment);
-        if (nearBottom) scrollThreadToEnd();
+        if (prependHistory) thread.scrollTop = oldTop + thread.scrollHeight - oldHeight;
+        else if (nearBottom) scrollThreadToEnd();
     }
 
     function scrollThreadToEnd() {
@@ -731,8 +750,7 @@
         timers.set(item.id, pending);
         const low = Math.max(0, Number(settings.replyDelayMin) || 0);
         const high = Math.max(low, Number(settings.replyDelayMax) || low);
-        const pool = getReplyCardPool();
-        const spliceSources = [...availableReplyCards('custom'), ...availableReplyCards('learned')];
+        const { cards: pool, spliceSources } = getReplyCardSources();
         let reactionPlanned = false;
         for (const id of ids) {
             if (!role(id) || window.GameQuiet?.isPartner(id)) continue;
@@ -770,7 +788,7 @@
                     window.MessageReactions.removePartnerReaction(item.messages);
                 }
                 const dreamFreeText = !preferredReply ? window.DreamFree?.build(spliceSources) : null;
-                let text = preferredReply || dreamFreeText || sampleReplyCards(pool, 1)[0] || '我在听。';
+                let text = preferredReply || dreamFreeText || pool[Math.floor(Math.random() * pool.length)] || '我在听。';
                 const partnerEmotion = window.MomentStatus?.pickReplyEmotion?.();
                 const speakerFields = {sender: name(speaker), roleId: id, author: name(speaker), avatar: avatar(speaker)};
                 const voices = Array.isArray(settings.voiceLibrary) ? settings.voiceLibrary.filter(entry => entry?.id) : [];
@@ -1008,6 +1026,7 @@
                 await saveData();
             } else {
                 item.messages = [];
+                if (active === item.id) threadMessageLimit = HISTORY_BATCH_SIZE;
                 item.unread = 0;
                 window.HomeShell?.refreshUnread?.();
                 await persist();
@@ -1234,12 +1253,18 @@
         const selector = `.message-wrapper[data-msg-id="${CSS.escape(String(messageId))}"]`;
         const find = () => container.querySelector(selector);
         let target = find();
-        if (!target && native) {
-            const visible = messages.filter(isVisibleChatMessage);
+        if (!target && (native || !item.members)) {
+            const visible = history(item).filter(isVisibleChatMessage);
             const index = visible.findIndex(entry => String(entry.id) === String(messageId));
             if (index < 0) return null;
-            displayedMessageCount = Math.max(displayedMessageCount, visible.length - Math.max(0, index - 12));
-            renderMessages(true);
+            const needed = visible.length - Math.max(0, index - 12);
+            if (native) {
+                displayedMessageCount = Math.max(displayedMessageCount, needed);
+                renderMessages(true);
+            } else {
+                threadMessageLimit = Math.max(threadMessageLimit, needed);
+                renderThread();
+            }
             target = find();
         }
         return target;
@@ -1452,6 +1477,27 @@
         isMuted: id => Boolean(conversation(id || primary()?.id)?.muted),
         openById: id => { const item = conversation(id); if (!item) return false; openThread(item); return true; },
         isViewingAdditionalConversation: () => Boolean(active && !isPrimary(active)),
+        watchContext(id = active) {
+            const item = conversation(id) || (id ? null : primary());
+            if (!item) return null;
+            return {
+                id: item.id, name: name(item), group: Boolean(item.members),
+                members: (item.members || [item.id]).map(id => role(id)).filter(Boolean)
+                    .map(person => ({id: person.id, name: name(person), avatar: avatar(person)}))
+            };
+        },
+        async addWatchResult(id, summary) {
+            const item=conversation(id);
+            if(!item)return false;
+            if(history(item).some(message=>message.watchResult?.watchId===summary.watchId))return true;
+            const message={id:'watch-result-'+summary.watchId,sender:null,type:'watch-room-result',
+                text:'[一起看] '+Math.floor(summary.elapsed/60000)+'分钟',watchResult:summary,timestamp:new Date()};
+            if(isPrimary(item.id)){
+                addMessage(message);
+                await saveData();
+            }else await append(item,message);
+            return true;
+        },
         profiles: () => data?.roles.map(item => ({id: item.id, name: name(item), avatar: avatar(item)})) || [],
         transferThreads: () => data?.roles.map(item => ({id: item.id, name: name(item), avatar: avatar(item), entries: history(item)})) || [],
         mountStatsRolePicker, statsThread,

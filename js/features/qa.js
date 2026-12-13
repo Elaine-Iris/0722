@@ -56,6 +56,7 @@ function _qaDefaultData() {
         },
         myQuestions: { history: [], pending: [] },
         yesNo: { history: [] },
+        recentCards: [],
         questionLibrary: [],
         surveys: {
             slow: { history: [], currentPending: null },
@@ -84,6 +85,7 @@ async function loadQaData() {
         delete mine.currentPending;
     }
     if (!qaData.persona.evaluation) qaData.persona.evaluation = def.persona.evaluation;
+    if (!Array.isArray(qaData.recentCards)) qaData.recentCards = [];
     if (!Array.isArray(qaData.persona.evaluation.cards)) qaData.persona.evaluation.cards = [];
     if (typeof qaData.persona.evaluation.text !== 'string') qaData.persona.evaluation.text = '';
     if (!Array.isArray(qaData.questionLibrary)) qaData.questionLibrary = [];
@@ -132,8 +134,31 @@ function _qaSeedQuestionLibrary() {
 // ─────────── 抽卡 & 抽题 ───────────
 function drawReplyCards(count) {
     if (!qaData) return null;
-    const pool = getReplyCardPool();
-    return pool.length ? sampleReplyCards(pool, count, true) : null;
+
+    const disabledItems = (typeof _getDisabledItemsSet === 'function') ? _getDisabledItemsSet() : new Set();
+    const recent = new Set(qaData.recentCards || []);
+
+    const filterFn = (allowRecent) => customReplies.filter(item => {
+        if (disabledItems.has(item)) return false;
+        const g = customReplyGroups.find(grp => grp.items?.includes(item));
+        if (g?.disabled) return false;
+        if (!allowRecent && recent.has(item)) return false;
+        return true;
+    });
+
+    let pool = filterFn(false);
+    let usedFallback = false;
+    if (!pool.length) { pool = filterFn(true); usedFallback = true; }
+    if (!pool.length) return null;
+
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const picked = shuffled.slice(0, count);
+    if (!usedFallback) {
+        qaData.recentCards = [...picked, ...qaData.recentCards].slice(0, 5);
+    } else {
+        qaData.recentCards = picked.slice(0, 5);
+    }
+    return picked;
 }
 
 function drawQuestion() {
@@ -407,6 +432,10 @@ function checkAllQaStatus() {
 
 // ─────────── 弹窗 ───────────
 function showQaPopup({ type, title, sub, recordId }) {
+    if (window.DailyGreetingPriority?.locked) {
+        window.DailyGreetingPriority.after(() => showQaPopup({ type, title, sub, recordId }));
+        return;
+    }
     const existing = document.getElementById('qa-popup');
     if (existing) existing.remove();
 
@@ -477,6 +506,14 @@ function _qaRenderHome() {
                 </div>
                 <div class="qa-home-card-badge" id="qa-badge-survey-fast"></div>
             </div>
+            <div class="qa-home-card" data-target="couple-tasks" role="button" tabindex="0">
+                <div class="qa-home-card-icon"><i class="far fa-heart" aria-hidden="true"></i></div>
+                <div class="qa-home-card-body"><div class="qa-home-card-title">恋爱打卡</div></div>
+            </div>
+            <div class="qa-home-card" data-target="couple-daily" role="button" tabindex="0">
+                <div class="qa-home-card-icon"><i class="far fa-comment-dots" aria-hidden="true"></i></div>
+                <div class="qa-home-card-body"><div class="qa-home-card-title">每日问答</div></div>
+            </div>
             <div class="qa-home-card ${personaReady ? '' : 'qa-home-card-locked'}" data-target="persona">
                 <div class="qa-home-card-icon"><i class="far fa-id-card" aria-hidden="true"></i></div>
                 <div class="qa-home-card-body">
@@ -495,7 +532,16 @@ function _qaRenderHome() {
         if (typeof hideModal === 'function') hideModal(document.getElementById('qa-modal'));
     };
     content.querySelectorAll('.qa-home-card').forEach(card => {
+        if (card.dataset.target.startsWith("couple-")) {
+            card.onclick = () => window.CoupleActivities?.open(card.dataset.target === "couple-tasks" ? "tasks" : "answer", card);
+            card.onkeydown = event => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                card.click();
+            };
+        } else {
         card.onclick = () => _qaRouteTo(card.dataset.target);
+        }
     });
     if (window.QALive) window.QALive.attachHome(content);
     _qaUpdateBadges();

@@ -26,7 +26,6 @@
     const closeDisclaimerButton = document.getElementById('accept-disclaimer');
     const disclaimerSeenKey = 'transmission_disclaimer_seen_v1';
     const visitKey = 'transmissionVisited';
-    const hasVisited = safeGetItem(visitKey) || safeGetItem(disclaimerSeenKey);
     safeSetItem(visitKey, '1');
 
     function closeDisclaimer() {
@@ -50,11 +49,12 @@
     }
 
     function hideWelcomeScreen() {
-        if (!DOM.welcomeScreen) return;
+        if (!DOM.welcomeScreen) return window.DailyGreetingPriority.ready();
         DOM.welcomeScreen.classList.add('hidden');
         setTimeout(() => {
             DOM.welcomeScreen.style.display = 'none';
-            window.TransmissionUsageGuide?.showPrompt();
+            window.DailyGreetingPriority.ready();
+            window.DailyGreetingPriority.after(() => window.TransmissionUsageGuide?.showPrompt());
         }, 800);
     }
 
@@ -282,7 +282,7 @@
             setTimeout(hideWelcomeScreen, 3500);
 
             // 9. 后台任务
-            scheduleBackgroundTasks();
+            window.DailyGreetingPriority.after(scheduleBackgroundTasks);
 
            // 10. 初始化头像上传事件（在DOM就绪后）
            initAvatarUpload();
@@ -399,19 +399,7 @@
             }, 8000);
         }
 
-        setTimeout(() => {
-            try {
-                if (localStorage.getItem('dailyGreetingShown') === new Date().toDateString()) return;
-                if (typeof checkPartnerDailyMood === 'function') checkPartnerDailyMood();
-                if (!hasVisited || window.TransmissionUsageGuide?.invitedThisVisit()) return;
-                if (typeof _buildDailyGreeting === 'function') _buildDailyGreeting();
-                const modal = document.getElementById('daily-greeting-modal');
-                if (modal) {
-                    modal.classList.remove('hidden');
-                    localStorage.setItem('dailyGreetingShown', new Date().toDateString());
-                }
-            } catch (e) { console.warn('每日公告显示失败:', e); }
-        }, 4500);
+
     }
 
     // ===== 关闭函数 =====
